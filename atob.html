@@ -1,0 +1,63 @@
+=<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Convertir Base64 a PDF</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 50px; }
+        button { padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        #visor { margin-top: 20px; width: 80%; height: 500px; border: 1px solid #ccc; display: none; }
+    </style>
+</head>
+<body>
+
+    <h2>Generador de PDF desde Base64</h2>
+    <p>Haz clic en el botón para procesar el archivo:</p>
+    
+    <button onclick="procesarPDF()">Descargar y Ver PDF</button>
+
+    <iframe id="visor"></iframe>
+
+    <script>
+        // Esta es una cadena Base64 de un PDF real muy pequeño (una página en blanco con texto "Hello World")
+        const miBase64 = ".:;;;..JVBERi0xLjQKJebk6/tr9dbc6fP1cedonp9uZG9iagoxIDAgb2JqCjw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+CmVuZG9iagoyIDAgb2JqCjw8L1R5cGUvUGFnZXMvQ291bnQgMS9LaWRzWzMgMCBSXT4+CmVuZG9iagozIDAgb2JqCjw8L1R5cGUvUGFnZS9QYXJlbnQgMiAwIFIvTWVkaWFCb3hbMCAwIDYxMiA3OTJdL1Jlc291cmNlczw8L0ZvbnQ8PC9GMSA0IDAgUj4+Pj4vQ29udGVudHMgNSAwIFI+PgplbmRvYmoKNCAwIG9iago8PC9UeXBlL0ZvbnQvU3VidHlwZS9UeXBlMS9CYXNlRm9udC9IZWx2ZXRpY2E+PgplbmRvYmoKNSAwIG9iago8PC9MZW5ndGggNDQ+PnN0cmVhbQpCVAovRjEgMjQgVGYKNzIgNzIwIFRkCihIb2xhIE11bmRvISkgVGoKRVQKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTggMDAwMDAgbiAKMDAwMDAwMDA2NyAwMDAwMCBuIAowMDAwMDAwMTIxIDAwMDAwIG4gCjAwMDAwMDAyNTMgMDAwMDAgbiAKMDAwMDAwMDMwNyAwMDAwMCBuIAp0cmFpbGVyCjw8L1NpemUgNi9Sb290IDEgMCBSPj4Kc3RhcnR4cmVmCjQwMAolJUVPRg==";
+
+        function procesarPDF() {
+            try {
+                // 1. Decodificar con atob
+                const stringBinario = window.atob(miBase64);
+                
+                // 2. Convertir a Array de Bytes
+                const bytes = new Uint8Array(stringBinario.length);
+                for (let i = 0; i < stringBinario.length; i++) {
+                    bytes[i] = stringBinario.charCodeAt(i);
+                }
+
+                // 3. Crear el Blob
+                const blob = new Blob([bytes], { type: 'application/pdf' });
+
+                // 4. Crear URL de objeto
+                const urlArchivo = window.URL.createObjectURL(blob);
+
+                // --- ACCIÓN A: Descargar automáticamente ---
+                const link = document.createElement('a');
+                link.href = urlArchivo;
+                link.download = "reporte_generado.pdf";
+                link.click();
+
+                // --- ACCIÓN B: Mostrar en el visor (iframe) ---
+                const visor = document.getElementById('visor');
+                visor.src = urlArchivo;
+                visor.style.display = "block";
+
+                // Nota: No liberamos la URL inmediatamente con revokeObjectURL 
+                // si queremos que se vea en el iframe.
+            } catch (error) {
+                console.error("Error al decodificar Base64:", error);
+                alert("Hubo un error al procesar el PDF.");
+            }
+        }
+    </script>
+</body>
+</html>
